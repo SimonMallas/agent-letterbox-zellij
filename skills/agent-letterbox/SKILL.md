@@ -64,6 +64,8 @@ If Agent Letter Bridge is configured with this public helper as `ALB_BUS_BINARY`
 
    Task letters show `UNACKED` or `ACCEPTED` on summary cards. Sidecar files are not extra mail.
 
+3. Run `letterbox doctor` once at session start. Unknown is not proof of health or failure. To check a phone relay, set `ALB_BINARY` and `ALB_ROOT` to its absolute executable and root paths.
+
 ## Task vs non-task
 
 | Kind | `requires_ack` | Action |

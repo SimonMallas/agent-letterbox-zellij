@@ -239,6 +239,12 @@ reg_sess="$(awk -F '\t' '$1=="alpha"{print $3; exit}' "$box/zellij-agents.tsv")"
   exit 1
 }
 
+diagnostic="$(LETTERBOX_DIR="$box" LETTERBOX_AGENT=alpha ZELLIJ_PANE_ID="$reg_pane" ZELLIJ_SESSION_NAME="$reg_sess" "$letterbox" doctor)"
+printf '%s\n' "$diagnostic" | grep -Fx 'registration: ok' >/dev/null || {
+  echo "live registration diagnostic failed: $diagnostic" >&2; exit 1;
+}
+printf '%s\n' 'zellij doctor live registration: PASS'
+
 # --- registry-first doorbell (patterns empty) ---
 LETTERBOX_DIR="$box" \
 LETTERBOX_ZELLIJ_REGISTRY="$box/zellij-agents.tsv" \
