@@ -80,6 +80,27 @@ mutate_line() { # $1=file $2=old-exact-line $3=new-exact-line
   chmod +x "$f"
 }
 
+mutate_first_match() {
+  python3 - "$1" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+old = '''  if (( ${#hits[@]} > 1 )); then
+    echo "letterbox: ambiguous reference $(safe_id_out "$arg")'''
+new = '''  if false && (( ${#hits[@]} > 1 )); then
+    echo "letterbox: ambiguous reference $(safe_id_out "$arg")'''
+if text.count(old) != 1:
+    sys.exit(3)
+text = text.replace(old, new, 1)
+old_fast = '  if [[ -f "$SCRIPT_DIR/../lib/fast/fastpath.py" ]] && command -v python3 >/dev/null 2>&1; then'
+if old_fast not in text:
+    sys.exit(3)
+position = text.rfind(old_fast)
+text = text[:position] + '  if false; then' + text[position + len(old_fast):]
+path.write_text(text)
+PY
+}
+
 echo "=== R1 reference forms resolve across verbs ==="
 
 begin_block
@@ -186,7 +207,7 @@ echo "=== resolver named mutation ==="
 begin_block
 write_letter alpha beta info false "$C1"
 mut="$(make_mutant first-match)"
-if mutate_line "$mut" '  if (( ${#hits[@]} > 1 )); then' '  if false && (( ${#hits[@]} > 1 )); then'; then
+if mutate_first_match "$mut"; then
   set +e
   LETTERBOX_DIR="$box" LETTERBOX_AGENT=alpha "$mut" read deadbeef >/dev/null 2>&1
   mut_ec=$?
